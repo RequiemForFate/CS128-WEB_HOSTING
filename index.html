@@ -137,6 +137,62 @@
         margin: 0 auto;
         transform: scale(0.95);
     }
+
+    /* Music service toggle buttons */
+    .music-service-toggles {
+        display: flex;
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+    }
+
+    .music-service-btn {
+        flex: 1;
+        padding: 0.5rem 1rem;
+        border: 2px solid #0d6efd;
+        background: white;
+        color: #0d6efd;
+        border-radius: 0.5rem;
+        font-weight: 600;
+        font-size: 0.9rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .music-service-btn:hover {
+        background: rgba(13, 110, 253, 0.1);
+    }
+
+    .music-service-btn.active {
+        background: #0d6efd;
+        color: white;
+    }
+
+    .embed-wrapper {
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        max-height: 300px;
+    }
+
+    .embed-wrapper iframe {
+        width: 100%;
+        height: 100%;
+        border: none;
+    }
+
+    .music-link-input {
+        width: 100%;
+        padding: 0.5rem;
+        border: 1px solid #0d6efd;
+        border-radius: 0.25rem;
+        margin-bottom: 0.5rem;
+        font-size: 0.85rem;
+    }
+
+    .music-info-text {
+        font-size: 0.85rem;
+        color: #666;
+        margin-top: 0.5rem;
+    }
 </style>
 
 <body class="bg-light d-flex align-items-center justify-content-center min-vh-100 m-0">
@@ -191,7 +247,9 @@
 
                 <!-- Trigger Toggle Button -->
                 <div class="pt-2">
-                    <button id="toggle-music-btn" class="btn btn-light btn-sm rounded-pill fw-semibold text-secondary px-3" type="button" data-bs-toggle="collapse" data-bs-target="#musicCollapse" aria-expanded="false" aria-controls="musicCollapse">Show Music Panel</button>
+                    <button id="toggle-music-btn" class="btn btn-light btn-sm rounded-pill fw-semibold text-secondary px-3" type="button" data-bs-toggle="collapse" data-bs-target="#musicCollapse" aria-expanded="false" aria-controls="musicCollapse">
+                        Show Music Panel
+                    </button>
                 </div>
             </div>
 
@@ -210,22 +268,47 @@
                         <!-- lower right -->
                         <div class="col-md-7">
                             <div class="music-controls-box rounded-3 overflow-hidden shadow-sm bg-white p-3 h-100 border">
-                                <div class="music-panel-title mb-3 fw-bold">Music Addon</div>
+                                <div class="music-panel-title mb-3 fw-bold">🎵 Music Companion</div>
 
-                                <!-- Internal side-by-side splits for embedded media engines -->
-                                <div class="row g-3">
-                                    <!-- YouTube -->
-                                    <div class="col-sm-6">
-                                        <div class="embed-wrapper rounded-3 overflow-hidden shadow-sm">
-                                            <iframe src="https://youtube.com" title="YouTube" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture;" allowfullscreen class="w-100" style="height: 140px;"></iframe>
-                                        </div>
+                                <!-- Music Service Toggle -->
+                                <div class="music-service-toggles">
+                                    <button type="button" class="music-service-btn active" data-service="youtube" id="youtube-btn">
+                                        YouTube Music
+                                    </button>
+                                    <button type="button" class="music-service-btn" data-service="spotify" id="spotify-btn">
+                                        Spotify
+                                    </button>
+                                </div>
+
+                                <!-- YouTube Section -->
+                                <div id="youtube-section" class="music-section">
+                                    <div class="music-info-text">Search YouTube Music or paste a link</div>
+                                    <input type="text" id="youtube-search" class="music-link-input" placeholder="Search YouTube Music..." >
+                                    <div class="embed-wrapper rounded-3 overflow-hidden shadow-sm">
+                                        <iframe id="youtube-iframe" 
+                                            src="https://www.youtube.com/embed/videoseries?list=PLrAXtmErZgOeiKm4sgNOknGvNjby9efdf" 
+                                            title="YouTube Music" 
+                                            frameborder="0" 
+                                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                                            allowfullscreen="" 
+                                            loading="lazy">
+                                        </iframe>
                                     </div>
+                                </div>
 
-                                    <!-- Spotify -->
-                                    <div class="col-sm-6">
-                                        <div class="embed-wrapper rounded-3 overflow-hidden shadow-sm">
-                                            <iframe src="https://spotify.com" width="100%" height="140" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
-                                        </div>
+                                <!-- Spotify Section (Hidden by default) -->
+                                <div id="spotify-section" class="music-section" style="display: none;">
+                                    <div class="music-info-text">Share your Spotify playlist or search</div>
+                                    <input type="text" id="spotify-search" class="music-link-input" placeholder="Spotify playlist link or search...">
+                                    <div class="embed-wrapper rounded-3 overflow-hidden shadow-sm">
+                                        <iframe id="spotify-iframe"
+                                            src="https://open.spotify.com/embed/playlist/37i9dQZF1DX0XUsuxWHRQd?utm_source=generator" 
+                                            title="Spotify" 
+                                            frameBorder="0" 
+                                            allowfullscreen="" 
+                                            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" 
+                                            loading="lazy">
+                                        </iframe>
                                     </div>
                                 </div>
 
@@ -270,6 +353,9 @@
         let timerId = null;
         let isCurrentlyStudy = true;
         let isPoked = false;
+
+        // Music service preference
+        let currentMusicService = localStorage.getItem('musicService') || 'youtube';
 
         // ui elements
         const timeDisplay = document.getElementById('time-display');
@@ -451,6 +537,68 @@
             }, 50);
         }
 
+        // Music Service Switching
+        function switchMusicService(service) {
+            currentMusicService = service;
+            localStorage.setItem('musicService', service);
+
+            // Update button states
+            document.querySelectorAll('.music-service-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelector(`[data-service="${service}"]`).classList.add('active');
+
+            // Show/hide sections
+            document.getElementById('youtube-section').style.display = service === 'youtube' ? 'block' : 'none';
+            document.getElementById('spotify-section').style.display = service === 'spotify' ? 'block' : 'none';
+        }
+
+        // YouTube search functionality
+        function searchYouTube() {
+            const searchInput = document.getElementById('youtube-search');
+            const query = searchInput.value.trim();
+            
+            if (!query) return;
+
+            // Check if it's a URL
+            if (query.includes('youtube.com') || query.includes('youtu.be')) {
+                let videoId = '';
+                if (query.includes('youtube.com/watch?v=')) {
+                    videoId = query.split('v=')[1].split('&')[0];
+                } else if (query.includes('youtu.be/')) {
+                    videoId = query.split('youtu.be/')[1].split('?')[0];
+                }
+                if (videoId) {
+                    document.getElementById('youtube-iframe').src = `https://www.youtube.com/embed/${videoId}`;
+                }
+            } else {
+                // Search query
+                document.getElementById('youtube-iframe').src = `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`;
+            }
+            searchInput.value = '';
+        }
+
+        // Spotify search functionality
+        function searchSpotify() {
+            const searchInput = document.getElementById('spotify-search');
+            const query = searchInput.value.trim();
+            
+            if (!query) return;
+
+            // Check if it's a Spotify URL
+            if (query.includes('spotify.com')) {
+                const match = query.match(/\/([a-zA-Z0-9]+)(\?|$)/);
+                if (match) {
+                    const id = match[1];
+                    document.getElementById('spotify-iframe').src = `https://open.spotify.com/embed/playlist/${id}?utm_source=generator`;
+                }
+            } else {
+                // For search, guide user to Spotify directly or use open.spotify.com
+                alert('Please paste a Spotify playlist, album, or artist link.\nYou can find the shareable link by right-clicking on any item in Spotify.');
+            }
+            searchInput.value = '';
+        }
+
         window.addEventListener('DOMContentLoaded', () => {
             sessionDurationInput = document.getElementById('session-duration');
             updateDisplay();
@@ -472,6 +620,23 @@
                     }
                 });
             }
+
+            // Music service button listeners
+            document.getElementById('youtube-btn').addEventListener('click', () => switchMusicService('youtube'));
+            document.getElementById('spotify-btn').addEventListener('click', () => switchMusicService('spotify'));
+
+            // YouTube search
+            document.getElementById('youtube-search').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') searchYouTube();
+            });
+
+            // Spotify search
+            document.getElementById('spotify-search').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') searchSpotify();
+            });
+
+            // Set initial music service
+            switchMusicService(currentMusicService);
         });
     </script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM" crossorigin="anonymous"></script>
