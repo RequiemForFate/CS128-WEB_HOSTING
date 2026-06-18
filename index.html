@@ -100,6 +100,9 @@
             width: auto;
             margin-bottom: 1rem;
         }
+        .timer-card {
+            width: 100%;
+        }
     }
     
     .music-controls-box {
@@ -115,27 +118,6 @@
         font-weight: 700;
         font-size: 0.95rem;
         color: #0d6efd;
-    }
-    
-    .music-box {
-        position: relative;
-        width: 100%;
-        min-height: 100px;
-        overflow: hidden;
-        padding: 1.5rem;
-        background: rgba(13, 110, 253, 0.05);
-        border: 1px solid rgba(13, 110, 253, 0.15);
-        border-radius: 1rem;
-    }
-    /* Make collapsed music-box image smaller than its outline */
-    
-    .music-box img,
-    #collapse-character-img {
-        max-width: 70%;
-        height: auto;
-        display: block;
-        margin: 0 auto;
-        transform: scale(0.95);
     }
 
     /* Music service toggle buttons */
@@ -179,19 +161,39 @@
         border: none;
     }
 
+    .music-input-group {
+        display: flex;
+        gap: 0.5rem;
+        margin-bottom: 0.5rem;
+    }
+
     .music-link-input {
-        width: 100%;
+        flex: 1;
         padding: 0.5rem;
         border: 1px solid #0d6efd;
         border-radius: 0.25rem;
-        margin-bottom: 0.5rem;
         font-size: 0.85rem;
+    }
+
+    .music-search-btn {
+        padding: 0.5rem 1rem;
+        background: #0d6efd;
+        color: white;
+        border: none;
+        border-radius: 0.25rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .music-search-btn:hover {
+        background: #0b5ed7;
     }
 
     .music-info-text {
         font-size: 0.85rem;
         color: #666;
-        margin-top: 0.5rem;
+        margin-bottom: 0.5rem;
     }
 </style>
 
@@ -247,7 +249,7 @@
 
                 <!-- Trigger Toggle Button -->
                 <div class="pt-2">
-                    <button id="toggle-music-btn" class="btn btn-light btn-sm rounded-pill fw-semibold text-secondary px-3" type="button" data-bs-toggle="collapse" data-bs-target="#musicCollapse" aria-expanded="false" aria-controls="musicCollapse">
+                    <button id="toggle-music-btn" class="btn btn-light btn-sm rounded-pill fw-semibold text-secondary px-3" type="button" data-bs-toggle="collapse" data-bs-target="#musicCollapse">
                         Show Music Panel
                     </button>
                 </div>
@@ -257,17 +259,8 @@
             <div class="col-12">
                 <div class="collapse border-top pt-3 mt-2" id="musicCollapse">
                     <div class="row g-3 align-items-stretch">
-
-                        <!-- Lower Left image -->
-                        <div class="col-md-5">
-                            <div class="music-box position-relative h-100 d-flex align-items-center justify-content-center border rounded-3 p-3 bg-light">
-                                <img id="collapse-character-img" src="https://i.postimg.cc/R0q2cPW0/image-2026-06-15-232616654.png" alt="companion" class="img-fluid pointer-cursor">
-                            </div>
-                        </div>
-
-                        <!-- lower right -->
-                        <div class="col-md-7">
-                            <div class="music-controls-box rounded-3 overflow-hidden shadow-sm bg-white p-3 h-100 border">
+                        <div class="col-md-12">
+                            <div class="music-controls-box rounded-3 overflow-hidden shadow-sm bg-white p-3 border">
                                 <div class="music-panel-title mb-3 fw-bold">🎵 Music Companion</div>
 
                                 <!-- Music Service Toggle -->
@@ -283,7 +276,10 @@
                                 <!-- YouTube Section -->
                                 <div id="youtube-section" class="music-section">
                                     <div class="music-info-text">Search YouTube Music or paste a link</div>
-                                    <input type="text" id="youtube-search" class="music-link-input" placeholder="Search YouTube Music..." >
+                                    <div class="music-input-group">
+                                        <input type="text" id="youtube-search" class="music-link-input" placeholder="Search YouTube Music..." >
+                                        <button type="button" class="music-search-btn" onclick="searchYouTube()">Search</button>
+                                    </div>
                                     <div class="embed-wrapper rounded-3 overflow-hidden shadow-sm">
                                         <iframe id="youtube-iframe" 
                                             src="https://www.youtube.com/embed/videoseries?list=PLrAXtmErZgOeiKm4sgNOknGvNjby9efdf" 
@@ -299,7 +295,10 @@
                                 <!-- Spotify Section (Hidden by default) -->
                                 <div id="spotify-section" class="music-section" style="display: none;">
                                     <div class="music-info-text">Share your Spotify playlist or search</div>
-                                    <input type="text" id="spotify-search" class="music-link-input" placeholder="Spotify playlist link or search...">
+                                    <div class="music-input-group">
+                                        <input type="text" id="spotify-search" class="music-link-input" placeholder="Spotify playlist link or search...">
+                                        <button type="button" class="music-search-btn" onclick="searchSpotify()">Search</button>
+                                    </div>
                                     <div class="embed-wrapper rounded-3 overflow-hidden shadow-sm">
                                         <iframe id="spotify-iframe"
                                             src="https://open.spotify.com/embed/playlist/37i9dQZF1DX0XUsuxWHRQd?utm_source=generator" 
@@ -314,7 +313,6 @@
 
                             </div>
                         </div>
-
                     </div>
                 </div>
             </div>
@@ -640,7 +638,6 @@
         });
     </script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM" crossorigin="anonymous"></script>
-
 </body>
 
 </html>
