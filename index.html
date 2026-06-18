@@ -322,25 +322,6 @@
                                     </div>
                                 </div>
 
-                                <!-- Apple Music Section (Hidden by default) -->
-                                <div id="apple-section" class="music-section" style="display: none;">
-                                    <div class="music-info-text">Share your Apple Music playlist or search</div>
-                                    <div class="music-input-group">
-                                        <input type="text" id="apple-search" class="music-link-input" placeholder="Apple Music playlist link or search...">
-                                        <button type="button" class="music-search-btn" onclick="searchAppleMusic()">Search</button>
-                                    </div>
-                                    <div class="embed-wrapper rounded-3 overflow-hidden shadow-sm">
-                                        <iframe id="apple-iframe"
-                                            src="https://music.apple.com/us/playlist/today-s-top-hits/pl.d41d8cd98f00b204e9800998ecf8427e?app=music&itsct=music_box_player&itscg=30200&at=1l3v4xK&ct=pl_box_player&ls=1" 
-                                            title="Apple Music" 
-                                            frameBorder="0" 
-                                            allowfullscreen="" 
-                                            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" 
-                                            loading="lazy">
-                                        </iframe>
-                                    </div>
-                                </div>
-
                             </div>
                         </div>
                     </div>
@@ -579,7 +560,6 @@
             // Show/hide sections
             document.getElementById('youtube-section').style.display = service === 'youtube' ? 'block' : 'none';
             document.getElementById('spotify-section').style.display = service === 'spotify' ? 'block' : 'none';
-            document.getElementById('apple-section').style.display = service === 'apple' ? 'block' : 'none';
         }
 
         // YouTube search functionality
@@ -628,23 +608,6 @@
             searchInput.value = '';
         }
 
-        // Apple Music search functionality
-        function searchAppleMusic() {
-            const searchInput = document.getElementById('apple-search');
-            const query = searchInput.value.trim();
-            
-            if (!query) return;
-
-            // Check if it's an Apple Music URL
-            if (query.includes('music.apple.com')) {
-                document.getElementById('apple-iframe').src = query;
-            } else {
-                // For search, guide user to Apple Music
-                alert('Please paste an Apple Music playlist, album, or artist link.\nYou can find the shareable link by clicking share on any item in Apple Music.');
-            }
-            searchInput.value = '';
-        }
-
         window.addEventListener('DOMContentLoaded', () => {
             sessionDurationInput = document.getElementById('session-duration');
             updateDisplay();
@@ -670,8 +633,6 @@
             // Music service button listeners
             document.getElementById('youtube-btn').addEventListener('click', () => switchMusicService('youtube'));
             document.getElementById('spotify-btn').addEventListener('click', () => switchMusicService('spotify'));
-            document.getElementById('apple-btn').addEventListener('click', () => switchMusicService('apple'));
-
             // YouTube search
             document.getElementById('youtube-search').addEventListener('keypress', (e) => {
                 if (e.key === 'Enter') searchYouTube();
@@ -680,11 +641,6 @@
             // Spotify search
             document.getElementById('spotify-search').addEventListener('keypress', (e) => {
                 if (e.key === 'Enter') searchSpotify();
-            });
-
-            // Apple Music search
-            document.getElementById('apple-search').addEventListener('keypress', (e) => {
-                if (e.key === 'Enter') searchAppleMusic();
             });
 
             // Set initial music service
