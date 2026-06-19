@@ -2,7 +2,7 @@
 // backend.php
 // REST-style backend for timer + MySQL-based user auth + notifications
 // Configure DB connection here:
-$dbHost = '127.0.0.1';
+$dbHost = 'https://cs128-final.netlify.app';
 $dbName = 'study_timer';
 $dbUser = 'db_user';
 $dbPass = 'db_pass';
