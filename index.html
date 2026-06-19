@@ -96,15 +96,16 @@
             max-width: 100%;
         }
         #speech-bubble {
-            position: relative;
-            top: auto;
-            left: auto;
-            transform: none;
-            width: auto;
-            margin-bottom: 1rem;
+            position: absolute;
+            top: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            white-space: normal;
+            max-width: 200px;
+            text-align: center;
         }
         #speech-bubble::after {
-            display: none;
+            display: block;
         }
         .timer-card {
             width: 100%;
